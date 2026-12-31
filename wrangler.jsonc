@@ -3,5 +3,7 @@
   "name": "saramchat",
   "compatibility_date": "2026-12-30",
   "workers_dev": true,
-  "assets": { "directory": "./site" }
+  "assets": { "directory": "./site" },
+  // PR마다 미리보기 배포를 만들 때 필요합니다(비워둬도 됨).
+  "previews": {}
 }

@@ -48,6 +48,15 @@ button,.up{font:700 15px "Noto Sans KR",sans-serif;color:inherit;border:0;border
 #hold img{min-height:0;max-width:100%;max-height:66svh;-webkit-touch-callout:default;user-select:auto}
 #hold button{color:#17130f;background:#fff}#hold div{display:flex;gap:9px;flex-wrap:wrap;justify-content:center}
 #hold a{display:grid;place-content:center;min-height:44px;padding:0 14px;border-radius:10px;background:var(--y);color:#17130f;font-weight:700;font-size:15px;text-decoration:none}
+#crop{position:absolute;inset:0;z-index:2;background:#17130f;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px;text-align:center}
+#crop h2{margin:0;font-size:21px;line-height:1.3}#crop p{margin:-8px 0 0;font-size:15px}
+#cc{width:min(84vw,46svh,400px);aspect-ratio:424/550;height:auto;flex:none;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;outline:2px solid #fff}
+#cc:active{cursor:grabbing}#cc:focus-visible{outline:4px solid #6ea8ff}
+#crop label{width:min(84vw,46svh,400px);display:flex;align-items:center;gap:12px;white-space:nowrap}
+#cz{flex:1;height:44px;margin:0;accent-color:var(--y);cursor:pointer}
+#crop div{width:min(84vw,400px);display:flex;gap:9px}#crop div button{height:54px;background:#fff;color:#17130f;padding:0 20px}
+#crop div .big{flex:1;background:var(--y);font-size:17px;box-shadow:none}
+.fh{display:flex;justify-content:space-between;align-items:center}#adj{background:#f0ece4;font-size:14px}
 #say{position:absolute;left:50%;bottom:100px;translate:-50%;background:#17130f;color:#fff;border-radius:10px;padding:9px 15px;font-size:15px;opacity:0;transition:opacity .2s;pointer-events:none;width:max-content;max-width:88vw;text-align:center}
 #say.on{opacity:1}
 @media(min-width:860px){
@@ -66,7 +75,7 @@ button,.up{font:700 15px "Noto Sans KR",sans-serif;color:inherit;border:0;border
    <h1>누가 읽고 씹었나요?<button id="mix" type="button">다른 문구로</button></h1>
    <label>친구 이름<input type="text" id="name" maxlength="6" autocomplete="off"></label>
    <label>읽씹한 지<input type="text" id="since" maxlength="7" autocomplete="off"></label>
-   <div class="w"><label id="fl">얼굴</label><div id="faces" role="group" aria-labelledby="fl"></div></div>
+   <div class="w"><div class="fh"><label id="fl">얼굴</label><button id="adj" type="button" hidden>사진 조절</button></div><div id="faces" role="group" aria-labelledby="fl"></div></div>
    <label class="w">마지막 목격<input type="text" id="seen" maxlength="26" autocomplete="off"></label>
    <label class="w">마지막으로 남긴 말<input type="text" id="last" maxlength="26" autocomplete="off"></label>
    <label class="w">특징<input type="text" id="trait" maxlength="26" autocomplete="off"></label>
@@ -81,6 +90,13 @@ button,.up{font:700 15px "Noto Sans KR",sans-serif;color:inherit;border:0;border
   <img id="hi" alt="완성된 전단지">
   <p>메뉴가 안 뜨면 이 화면을 캡처하세요.</p>
   <div><button id="hx" type="button">닫기</button><a id="ho" hidden>다른 브라우저로 열기</a></div>
+ </div>
+ <div id="crop" role="dialog" aria-modal="true" aria-labelledby="ct" hidden>
+  <h2 id="ct">얼굴이 잘 보이게 맞춰주세요</h2>
+  <p id="ch">두 손가락으로 확대하고, 끌어서 옮기세요.</p>
+  <canvas id="cc" width="848" height="1100" tabindex="0" role="img" aria-label="전단지에 들어갈 사진. 화살표 키로 옮길 수 있어요"></canvas>
+  <label>확대<input type="range" id="cz" min="0" max="100" value="0"></label>
+  <div><button id="cx" type="button">취소</button><button class="big" id="co" type="button">이대로 쓰기</button></div>
  </div>
  <div id="say" role="status"></div>
 </div>
@@ -140,6 +156,9 @@ function para(c,t,x,y,w,s){
  const sp=a.lastIndexOf(' ');if(sp>a.length*.45)a=a.slice(0,sp);
  c.fillText(a,x,y);c.fillText(t.slice(a.length).trim(),x,y+s*1.18,w);
 }
+/* 사진에서 보여줄 영역: z는 확대 배율(1이면 칸에 꽉 참), x와 y는 남는 폭과 높이에서의 위치(0~1) */
+const PR=424/550,ZMAX=6,lim=(v,a,b)=>Math.min(b,Math.max(a,v)),view=img=>({img,z:1,x:.5,y:.35});
+function area(v){const w=Math.min(v.img.width,v.img.height*PR)/v.z,h=w/PR;return[(v.img.width-w)*v.x,(v.img.height-h)*v.y,w,h]}
 const paper=new Image,brick=new Image;
 function draw(){
  const c=pc.getContext('2d'),F=(w,s)=>`${w} ${s}px "Noto Sans KR",sans-serif`,bl='900 $px "Noto Sans KR",sans-serif',ink='#1d1b1b',red='#c4151a';
@@ -149,8 +168,8 @@ function draw(){
  c.fillStyle=red;fit(c,'사람을 찾습니다',W/2,192,950,150,bl,90);
  c.fillRect(56,232,W-112,7);c.fillRect(56,245,W-112,2);
  /* 사진 */
- const px=60,py=284,pw=424,ph=550,s0=photo||snaps[face],s=Math.max(pw/s0.width,ph/s0.height),sw=pw/s,sh=ph/s;
- c.drawImage(s0,(s0.width-sw)/2,(s0.height-sh)*.35,sw,sh,px,py,pw,ph);
+ const px=60,py=284,pw=424,ph=550,v=photo||view(snaps[face]);
+ c.imageSmoothingQuality='high';c.drawImage(v.img,...area(v),px,py,pw,ph);
  c.strokeStyle=ink;c.lineWidth=2;c.strokeRect(px,py,pw,ph);
  /* 오른쪽 인적 사항 */
  const rx=530,rw=W-60-rx;c.textAlign='left';
@@ -230,8 +249,29 @@ pc.addEventListener('click',e=>{
 const names=['긴 머리','모자','짧은 머리','곱슬머리'],up=document.createElement('label');
 looks.forEach((_,i)=>{const b=document.createElement('button'),c=document.createElement('canvas');b.type='button';b.setAttribute('aria-label',names[i]+' 얼굴');c.width=160;c.height=200;const x=c.getContext('2d');x.drawImage(snaps[i],0,-4,160,208);b.append(c);b.onclick=()=>{face=i;photo=null;pick()};$('faces').append(b)});
 up.className='up';up.innerHTML='사진<br>올리기<input type="file" id="file" accept="image/*" aria-label="친구 사진 올리기">';$('faces').append(up);
-function pick(){[...$('faces').querySelectorAll('button')].forEach((b,i)=>b.setAttribute('aria-pressed',!photo&&i==face));up.style.background=photo?'#ffd91a':'';draw()}
-$('file').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const u=URL.createObjectURL(f),m=new Image;m.onload=()=>{const k=Math.min(1,1400/Math.max(m.width,m.height)),c=document.createElement('canvas');c.width=m.width*k;c.height=m.height*k;c.getContext('2d').drawImage(m,0,0,c.width,c.height);photo=c;URL.revokeObjectURL(u);pick()};m.onerror=()=>say('이 사진은 열 수 없어요. JPG나 PNG로 올려주세요');m.src=u};
+function pick(){[...$('faces').querySelectorAll('button')].forEach((b,i)=>b.setAttribute('aria-pressed',!photo&&i==face));up.style.background=photo?'#ffd91a':'';$('adj').hidden=!photo;draw()}
+$('file').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const u=URL.createObjectURL(f),m=new Image;m.onload=()=>{const k=Math.min(1,2000/Math.max(m.width,m.height)),c=document.createElement('canvas');c.width=m.width*k;c.height=m.height*k;c.getContext('2d').drawImage(m,0,0,c.width,c.height);URL.revokeObjectURL(u);crop(view(c))};m.onerror=()=>say('이 사진은 열 수 없어요. JPG나 PNG로 올려주세요');m.src=u};
+/* 사진 확대와 위치 조절 */
+let cr=null,from;const cc=$('cc'),pts=new Map;
+function show(){cc.getContext('2d').drawImage(cr.img,...area(cr),0,0,cc.width,cc.height);$('cz').value=Math.log(cr.z)/Math.log(ZMAX)*100}
+/* 화면 비율 좌표 (fx,fy)에 있던 사진 지점이 (tx,ty)로 오게 옮기면서 z배로 맞춤 */
+function move(fx,fy,tx,ty,z){
+ const[x,y,w,h]=area(cr),px=x+fx*w,py=y+fy*h;cr.z=lim(z,1,ZMAX);
+ const[,,W2,H2]=area(cr),fw=cr.img.width-W2,fh=cr.img.height-H2;
+ cr.x=fw>.5?lim((px-tx*W2)/fw,0,1):.5;cr.y=fh>.5?lim((py-ty*H2)/fh,0,1):.5;show()}
+function crop(v){cr={...v};from=document.activeElement;pts.clear();$('sheet').inert=true;$('crop').hidden=false;show();$('co').focus({preventScroll:true})}
+function uncrop(ok){if(ok){photo=cr;pick()}cr=null;$('crop').hidden=true;$('sheet').inert=false;(ok?$('adj'):from)?.focus?.({preventScroll:true})}
+const at=e=>{const b=cc.getBoundingClientRect();return[(e.clientX-b.left)/b.width,(e.clientY-b.top)/b.height]};
+const mid=()=>{const p=[...pts.values()].slice(0,2),q=p[1]||p[0];return[(p[0][0]+q[0])/2,(p[0][1]+q[1])/2,Math.hypot((p[0][0]-q[0])*PR,p[0][1]-q[1])]};
+cc.onpointerdown=e=>{if(e.button)return;cc.setPointerCapture(e.pointerId);pts.set(e.pointerId,at(e))};
+cc.onpointermove=e=>{if(!cr||!pts.has(e.pointerId))return;const a=mid();pts.set(e.pointerId,at(e));const b=mid();move(a[0],a[1],b[0],b[1],a[2]>.01?cr.z*b[2]/a[2]:cr.z)};
+cc.onpointerup=cc.onpointercancel=e=>pts.delete(e.pointerId);
+cc.addEventListener('wheel',e=>{e.preventDefault();const p=at(e);move(...p,...p,cr.z*Math.exp(-lim(e.deltaY*(e.deltaMode?30:1),-120,120)*(e.ctrlKey?.01:.002)))},{passive:false});
+cc.onkeydown=e=>{const d={ArrowLeft:[.04,0],ArrowRight:[-.04,0],ArrowUp:[0,.04],ArrowDown:[0,-.04]}[e.key];if(d){e.preventDefault();move(0,0,...d,cr.z)}};
+$('cz').oninput=e=>move(.5,.5,.5,.5,ZMAX**(e.target.value/100));
+$('co').onclick=()=>uncrop(true);$('cx').onclick=()=>uncrop(false);$('adj').onclick=()=>crop(photo);
+$('crop').addEventListener('keydown',e=>{if(e.key=='Escape')uncrop(false)});
+if(matchMedia('(hover:hover) and (pointer:fine)').matches)$('ch').textContent='마우스 휠로 확대하고, 끌어서 옮기세요.';
 function fill(i){['seen','last','trait','pay'].forEach((k,j)=>$(k).value=mixes[i][j])}
 $('mix').onclick=()=>{mi=(mi+1)%mixes.length;fill(mi);draw();keep()};
 /* 저장: claude.ai 안에서는 downloads, 밖에서는 공유 창이나 일반 다운로드, 앱 내 브라우저에서는 길게 눌러 저장 */
