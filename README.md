@@ -6,10 +6,10 @@
 - 배포 파일: `site/` (직접 고치지 말고 아래 명령으로 다시 만듭니다)
 
 ```sh
-sh build.sh https://saramchat.pages.dev
+sh build.sh https://saramchat.kyjkyj1024.workers.dev
 ```
 
-## 배포 (Cloudflare Pages)
+## 배포 (Cloudflare Workers)
 
-`main`에 올라가면 자동으로 배포됩니다. 설정: Build command 비움, Build output directory `site`.
+`main`에 올라가면 자동으로 배포됩니다. `wrangler.jsonc` 설정에 따라 `site/` 폴더만 공개됩니다.
 주소가 바뀌면 새 주소로 위 명령을 다시 실행해야 링크 미리보기 이미지가 나옵니다.
