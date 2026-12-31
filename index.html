@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>읽씹 실종 전단지</title>
+<meta name="claude:search" content="연락을 읽고 답장하지 않는 친구를 찾는 장난용 전단지를 만드는 웹앱. 이름, 읽씹 기간, 마지막 목격을 적고 붙이면 벽돌 담벼락에 진짜 같은 구겨진 흰 종이 전단지가 쾅 붙는다. 벽 도배하기, 아래 쪽지 뜯기, 이미지 저장이 된다. Prank missing-friend poster maker, meme generator.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@500;700;900&display=swap">
+<style>
+:root{color-scheme:light;--y:#ffd91a;--ink:#17130f;--red:#d9201a}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#8d3b2b;color:var(--ink);font:500 16px/1.5 "Noto Sans KR",sans-serif;overflow:hidden}
+[hidden]{display:none!important}
+#stage{position:fixed;inset:0;overflow:hidden}
+#wall{position:absolute;inset:0;width:100%;height:100%}
+#poster{--h:min(39svh,130vw);position:absolute;left:50%;top:calc(2svh + 8px);height:var(--h);width:calc(var(--h)*.72);margin-left:calc(var(--h)*-.36);rotate:-1.5deg;filter:drop-shadow(1px 2px 1px #000a) drop-shadow(5px 9px 9px #0009)}
+#poster canvas{display:block;width:100%;height:100%}
+.tape{position:absolute;width:25%;height:5.6%;top:-2.4%;background:linear-gradient(180deg,#fff5 0,#fff1 14%,#f3ecd02e 50%,#fff2 88%,#fff6 100%),repeating-linear-gradient(97deg,#fff0 0 9px,#ffffff24 10px 12px,#fff0 14px 23px),#e9dfba42;box-shadow:0 1px 2px #0005;clip-path:polygon(0 0,2% 12%,0 25%,2% 37%,0 50%,2% 62%,0 75%,2% 88%,0 100%,100% 100%,98% 88%,100% 75%,98% 62%,100% 50%,98% 37%,100% 25%,98% 12%,100% 0)}
+.tape:nth-of-type(1){left:-8%;rotate:-41deg}.tape:nth-of-type(2){right:-8%;rotate:38deg}
+.stuck #poster{--h:min(100svh - 150px,120vw,900px);top:calc((100svh - 104px - var(--h))/2)}
+.slip{position:absolute;pointer-events:none}
+#sheet{position:absolute;inset:auto 0 0;height:57svh;max-width:520px;margin:auto;background:#fff;border-radius:22px 22px 0 0;display:flex;flex-direction:column;transition:translate .28s cubic-bezier(.6,0,.9,.4),visibility .28s;box-shadow:0 -8px 30px #2a0d0766}
+.stuck #sheet{translate:0 105%;visibility:hidden}
+#f{flex:1;overflow-y:auto;padding:18px 20px 8px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-content:start}
+h1{grid-column:1/-1;margin:0;font:900 23px/1.2 "Noto Sans KR",sans-serif;display:flex;align-items:center;justify-content:space-between;gap:10px}
+label{display:block;font-size:14px;font-weight:700}.w{grid-column:1/-1}
+input[type=text]{display:block;width:100%;height:46px;margin-top:4px;padding:0 13px;border:2px solid #17130f;border-radius:10px;font:700 16px "Noto Sans KR",sans-serif;color:inherit;background:#fff}
+input:focus{background:#fff8cf}
+button,.up{font:700 15px "Noto Sans KR",sans-serif;color:inherit;border:0;border-radius:10px;cursor:pointer;min-height:44px;padding:0 14px;touch-action:manipulation}
+:focus-visible{outline:3px solid #1769e0;outline-offset:2px}
+#mix{background:#f0ece4;font-size:14px;flex:none}
+#faces{display:flex;gap:8px;margin-top:4px}
+#faces button{padding:0;width:54px;height:64px;overflow:hidden;border:2px solid #cfc8bb;flex:none}
+#faces canvas{display:block;width:100%;height:100%}
+#faces [aria-pressed=true]{border:4px solid var(--red)}
+.up{flex:1;display:grid;place-content:center;text-align:center;background:#f0ece4;height:64px;font-size:14px;line-height:1.3;padding:0 6px;position:relative}
+.up input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
+.up:focus-within{outline:3px solid #1769e0}
+.note{margin:0;font-size:13px;color:#5d554b}
+.go{padding:10px 20px max(14px,env(safe-area-inset-bottom))}
+.big{width:100%;height:58px;background:var(--y);font:900 19px "Noto Sans KR",sans-serif;box-shadow:0 4px 0 #b99700}
+.big:active{translate:0 3px;box-shadow:0 1px 0 #b99700}
+#bar{position:absolute;inset:auto 0 0;max-width:520px;margin:auto;padding:0 16px max(20px,env(safe-area-inset-bottom));display:flex;gap:9px;align-items:end;translate:0 140%;visibility:hidden}
+.stuck #bar{translate:0;visibility:visible;transition:translate .35s .5s cubic-bezier(.2,.9,.3,1.1)}
+#bar button{padding:0 13px;background:#fff;height:58px;flex:none;box-shadow:0 4px 0 #0005}
+#bar .big{flex:1;background:var(--y);width:auto;box-shadow:0 4px 0 #6d5900}
+#hold{position:absolute;inset:0;z-index:2;background:#17130f;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px;text-align:center}
+#hold h2{margin:0;font-size:21px;line-height:1.3}#hold p{margin:0;font-size:15px}
+#hold img{min-height:0;max-width:100%;max-height:66svh;-webkit-touch-callout:default;user-select:auto}
+#hold button{color:#17130f;background:#fff}#hold div{display:flex;gap:9px;flex-wrap:wrap;justify-content:center}
+#hold a{display:grid;place-content:center;min-height:44px;padding:0 14px;border-radius:10px;background:var(--y);color:#17130f;font-weight:700;font-size:15px;text-decoration:none}
+#say{position:absolute;left:50%;bottom:100px;translate:-50%;background:#17130f;color:#fff;border-radius:10px;padding:9px 15px;font-size:15px;opacity:0;transition:opacity .2s;pointer-events:none;width:max-content;max-width:88vw;text-align:center}
+#say.on{opacity:1}
+@media(min-width:860px){
+ #poster{--h:min(84svh,900px);left:32%;top:7svh}
+ #sheet{inset:0 0 0 auto;margin:0;width:430px;height:auto;border-radius:0}
+ .stuck #sheet{translate:105% 0}
+ .stuck #poster{left:50%}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<div id="stage">
+ <canvas id="wall" aria-hidden="true"></canvas>
+ <div id="poster"><canvas id="pc" width="1080" height="1500" role="img" aria-label="전단지 미리보기"></canvas><i class="tape"></i><i class="tape"></i></div>
+ <div id="sheet">
+  <div id="f">
+   <h1>누가 읽고 씹었나요?<button id="mix" type="button">다른 문구로</button></h1>
+   <label>친구 이름<input type="text" id="name" maxlength="6" autocomplete="off"></label>
+   <label>읽씹한 지<input type="text" id="since" maxlength="7" autocomplete="off"></label>
+   <div class="w"><label id="fl">얼굴</label><div id="faces" role="group" aria-labelledby="fl"></div></div>
+   <label class="w">마지막 목격<input type="text" id="seen" maxlength="26" autocomplete="off"></label>
+   <label class="w">마지막으로 남긴 말<input type="text" id="last" maxlength="26" autocomplete="off"></label>
+   <label class="w">특징<input type="text" id="trait" maxlength="26" autocomplete="off"></label>
+   <label class="w">사례금<input type="text" id="pay" maxlength="18" autocomplete="off"></label>
+   <p class="note w">처음 적힌 내용은 예시예요. 올린 사진은 어디에도 전송되지 않아요. 친구끼리 웃자고 쓰는 용도로만 써주세요.</p>
+  </div>
+  <div class="go"><button class="big" id="go" type="button">전단지 붙이기</button></div>
+ </div>
+ <div id="bar"><button id="back" type="button">고치기</button><button class="big" id="more" type="button">도배하기</button><button id="send" type="button" hidden>보내기</button><button id="save" type="button">저장</button></div>
+ <div id="hold" role="dialog" aria-modal="true" aria-labelledby="ht" hidden>
+  <h2 id="ht">이미지를 길게 눌러 저장하세요</h2>
+  <img id="hi" alt="완성된 전단지">
+  <p>메뉴가 안 뜨면 이 화면을 캡처하세요.</p>
+  <div><button id="hx" type="button">닫기</button><a id="ho" hidden>다른 브라우저로 열기</a></div>
+ </div>
+ <div id="say" role="status"></div>
+</div>
+<script src="textures.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),B=document.body,W=1080,H=1500,TAB=1290,N=8;
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const keys=['name','since','seen','last','trait','pay'];
+const mixes=[
+ ['읽음 표시 뜬 순간','ㅇㅋ 이따 연락할게','폰은 하루 종일 손에 쥐고 있음','아메리카노 한 잔'],
+ ['내 인스타 스토리 첫 번째로 봄','아 미안 지금 봤어','미안하다면서 또 안 봄','떡볶이 1인분'],
+ ['단톡방에서 혼자 이모티콘 보냄','ㅋㅋㅋㅋ','불리한 질문에만 사라짐','붕어빵 세 마리'],
+ ['프로필 사진 바꾸는 중','나 거의 다 왔어','아직 집에서 안 나왔음','치킨 다리 하나'],
+ ['게임 접속 중','오늘은 진짜 일찍 잘 거야','새벽 3시에 접속 기록 있음','편의점 1+1 중 하나']];
+let mi=0,face=0,photo=null,torn=[],pc=$('pc'),busy=false;
+const val=k=>$(k).value.trim();
+
+/* 기본 사진: 실존 인물이 아니라 그려서 초점을 날린 스냅 사진 */
+const looks=[{bg:['#5d6f7c','#28323a'],hair:'#17120f',top:'#b9b3a6',k:'long'},{bg:['#a08a68','#4a3a28'],hair:'#1c1917',top:'#2c3a33',k:'cap'},{bg:['#77807a','#3b433f'],hair:'#14110f',top:'#3a4358',k:'short'},{bg:['#3a3448','#15131d'],hair:'#2a1b12',top:'#6d3230',k:'curl'}];
+function person(c,L){
+ const e=(x,y,a,b,f)=>{c.fillStyle=f;c.beginPath();c.ellipse(x,y,a,b,0,0,7);c.fill()};
+ if(L.k=='long'){c.fillStyle=L.hair;c.beginPath();c.moveTo(200,78);c.bezierCurveTo(60,80,96,290,82,420);c.lineTo(318,420);c.bezierCurveTo(304,290,340,80,200,78);c.fill()}
+ let g=c.createLinearGradient(40,0,380,0);g.addColorStop(0,L.top);g.addColorStop(1,'#0c0c0e');c.fillStyle=g;c.beginPath();c.moveTo(0,520);c.bezierCurveTo(14,408,110,396,160,368);c.lineTo(240,368);c.bezierCurveTo(290,396,386,408,400,520);c.fill();
+ c.fillStyle='#8a5b43';c.beginPath();c.moveTo(160,300);c.lineTo(158,384);c.quadraticCurveTo(200,410,242,384);c.lineTo(240,300);c.fill();
+ g=c.createRadialGradient(168,200,20,205,230,140);g.addColorStop(0,'#eec3a2');g.addColorStop(.55,'#cf9a78');g.addColorStop(1,'#7c4f3a');c.fillStyle=g;
+ c.beginPath();c.moveTo(118,190);c.bezierCurveTo(112,90,288,90,282,190);c.bezierCurveTo(284,270,262,316,228,340);c.quadraticCurveTo(200,354,172,340);c.bezierCurveTo(138,316,116,270,118,190);c.fill();
+ e(114,226,11,24,'#b98263');e(286,226,11,24,'#7d503b');
+ for(const x of[160,240]){e(x,214,25,13,'#8d5c4699');e(x,217,19,7,'#efe4da');e(x+6,217,8,8,'#1a1210');c.fillStyle='#241814';c.fillRect(x-22,206,44,5);c.fillRect(x-25,186,50,8)}
+ c.fillStyle='#9c664d';c.beginPath();c.moveTo(203,212);c.quadraticCurveTo(226,266,216,274);c.quadraticCurveTo(200,282,186,272);c.fill();e(196,244,7,24,'#e9bd9c');
+ e(200,305,30,8,'#a3594e');c.fillStyle='#5e2c27';c.fillRect(170,302,60,4);
+ c.fillStyle=L.hair;
+ if(L.k=='cap'){c.fillStyle='#22262c';c.beginPath();c.moveTo(108,178);c.bezierCurveTo(98,50,302,50,292,178);c.fill();c.fillStyle='#121519';c.beginPath();c.ellipse(196,180,112,20,-.03,0,7);c.fill()}
+ else if(L.k=='curl'){for(const[x,y,r]of[[118,150,34],[136,112,38],[176,88,40],[222,86,40],[262,110,38],[284,150,34],[150,138,24],[196,130,26],[244,136,24]])e(x,y,r,r,L.hair)}
+ else{c.beginPath();c.moveTo(112,212);c.bezierCurveTo(84,50,316,44,290,212);c.bezierCurveTo(284,170,270,150,238,148);c.bezierCurveTo(200,162,150,146,132,168);c.quadraticCurveTo(118,184,112,212);c.fill();c.strokeStyle='#ffffff22';c.lineWidth=7;c.beginPath();c.moveTo(140,118);c.quadraticCurveTo(170,92,214,92);c.stroke()}
+}
+const cv=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
+function soften(src,k){let a=src,w=src.width,h=src.height;const W0=w,H0=h,st=[];
+ while(w>W0/k){w/=2;h/=2;const b=cv(w|0,h|0);b.getContext('2d').drawImage(a,0,0,w|0,h|0);a=b}
+ while(w<W0){w=Math.min(W0,w*2);h=Math.min(H0,h*2);const b=cv(w|0,h|0),x=b.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(a,0,0,w|0,h|0);a=b}return a}
+const snaps=looks.map((L,i)=>{
+ let c=cv(432,560),x=c.getContext('2d'),g=x.createLinearGradient(0,0,300,560);g.addColorStop(0,L.bg[0]);g.addColorStop(1,L.bg[1]);x.fillStyle=g;x.fillRect(0,0,432,560);
+ let r=31+i*17;const R=()=>(r=r*16807%2147483647)/2147483647;
+ for(let k=0;k<6;k++){x.fillStyle=['#ffd9921f','#ffffff14','#0003'][k%3];x.fillRect(R()*432,0,20+R()*70,560)}
+ for(let k=0;k<13;k++){x.fillStyle=['#ffcf7a70','#ffe9c080','#ff8a5a50','#a9d4ff50'][k%4];x.beginPath();x.arc(R()*432,R()*300,9+R()*17,0,7);x.fill()}
+ c=soften(c,8);x=c.getContext('2d');
+ const p=cv(432,560),y=p.getContext('2d');y.translate(i%2?-4:14,46);y.rotate((i%2?-1:1)*.045);y.scale(1.04,1.04);person(y,L);
+ const q=soften(p,4);x.drawImage(q,0,0);x.globalAlpha=.32;x.drawImage(q,7,2);x.drawImage(q,-6,-1);x.globalAlpha=1;
+ g=x.createRadialGradient(190,230,120,216,280,400);g.addColorStop(0,'#fff0');g.addColorStop(1,'#000a');x.fillStyle=g;x.fillRect(0,0,432,560);
+ const d=x.getImageData(0,0,432,560),a=d.data;for(let k=0;k<a.length;k+=4){const n=(R()-.5)*30;a[k]+=n;a[k+1]+=n;a[k+2]+=n}x.putImageData(d,0,0);return c});
+/* 글자를 칸에 맞춰 줄이고, 넘치면 두 줄 */
+function fit(c,t,x,y,w,size,font,min){let s=size;do{c.font=font.replace('$',s);if(c.measureText(t).width<=w)break;s-=2}while(s>min);c.fillText(t,x,y,w);return s}
+function para(c,t,x,y,w,s){
+ c.font=`700 ${s}px "Noto Sans KR",sans-serif`;
+ if(c.measureText(t).width<=w){c.fillText(t,x,y+s*.55);return}
+ let a='';for(const ch of t){if(c.measureText(a+ch).width>w)break;a+=ch}
+ const sp=a.lastIndexOf(' ');if(sp>a.length*.45)a=a.slice(0,sp);
+ c.fillText(a,x,y);c.fillText(t.slice(a.length).trim(),x,y+s*1.18,w);
+}
+const paper=new Image,brick=new Image;
+function draw(){
+ const c=pc.getContext('2d'),F=(w,s)=>`${w} ${s}px "Noto Sans KR",sans-serif`,bl='900 $px "Noto Sans KR",sans-serif',ink='#1d1b1b',red='#c4151a';
+ const name=val('name')||'이름 없음',since=val('since')||'한참';
+ c.clearRect(0,0,W,H);c.fillStyle='#fff';c.fillRect(0,0,W,H);
+ c.textAlign='center';c.textBaseline='alphabetic';
+ c.fillStyle=red;fit(c,'사람을 찾습니다',W/2,192,950,150,bl,90);
+ c.fillRect(56,232,W-112,7);c.fillRect(56,245,W-112,2);
+ /* 사진 */
+ const px=60,py=284,pw=424,ph=550,s0=photo||snaps[face],s=Math.max(pw/s0.width,ph/s0.height),sw=pw/s,sh=ph/s;
+ c.drawImage(s0,(s0.width-sw)/2,(s0.height-sh)*.35,sw,sh,px,py,pw,ph);
+ c.strokeStyle=ink;c.lineWidth=2;c.strokeRect(px,py,pw,ph);
+ /* 오른쪽 인적 사항 */
+ const rx=530,rw=W-60-rx;c.textAlign='left';
+ c.fillStyle=ink;c.font=F(700,34);c.fillText('이름',rx,322);fit(c,name,rx-4,440,rw,122,bl,50);
+ c.fillRect(rx,478,rw,2);
+ c.font=F(700,34);c.fillText('읽씹 기간',rx,534);c.fillStyle=red;fit(c,since,rx-4,652,rw,122,bl,50);
+ c.fillStyle=ink;c.fillRect(rx,690,rw,2);
+ c.font=F(700,34);c.fillText('사례금',rx,744);const pay=val('pay')||'없음';fit(c,pay,rx-2,816,rw,62,bl,34);
+ /* 표 */
+ const rows=[['마지막 목격',val('seen')||'기억 안 남'],['남긴 말',val('last')?`“${val('last')}”`:'없음'],['특징',val('trait')||'답장 안 함']],ty=870,rh=78;
+ rows.forEach(([k,v],i)=>{const y=ty+i*rh;c.fillStyle='#e6e4e0';c.fillRect(60,y,232,rh);c.strokeStyle=ink;c.lineWidth=2;c.strokeRect(60,y,W-120,rh);c.strokeRect(60,y,232,rh);
+  c.fillStyle=ink;c.textAlign='center';c.font=F(900,36);c.fillText(k,176,y+52);c.textAlign='left';
+  c.font=F(700,39);if(c.measureText(v).width<=690)c.fillText(v,314,y+53);else para(c,v,314,y+33,690,30)});
+ c.textAlign='center';c.fillStyle=ink;c.font=F(700,35);
+ c.fillText('연락을 읽고도 답장이 없어 애타게 찾고 있습니다.',W/2,1174);
+ c.fillStyle=red;c.font=F(900,43);c.fillText('보신 분은 답장 좀 하라고 전해 주세요',W/2,1239);
+ /* 뜯는 쪽지 */
+ const tw=W/N;
+ for(let i=0;i<N;i++){c.save();c.translate(i*tw+tw/2,(TAB+H)/2);c.rotate(-Math.PI/2);c.fillStyle=ink;c.font=F(900,39);c.fillText('답장 좀 해',0,-5);c.font=F(700,27);c.fillText(name+'에게',0,35,196);c.restore()}
+ c.strokeStyle='#1d1b1b99';c.lineWidth=2;c.setLineDash([9,8]);c.beginPath();c.moveTo(0,TAB);c.lineTo(W,TAB);c.stroke();c.setLineDash([]);
+ /* 잉크가 덜 먹은 자국 + 종이 구김 */
+ let r=7;const R=()=>(r=r*16807%2147483647)/2147483647;c.fillStyle='#ffffff55';for(let i=0;i<5200;i++)c.fillRect(R()*W,R()*H,1+R()*1.6,1+R()*1.6);
+ if(paper.naturalWidth){c.globalCompositeOperation='multiply';c.drawImage(paper,0,0,W,H);c.globalCompositeOperation='source-over'}
+ for(let i=1;i<N;i++)c.clearRect(i*tw-1.5,TAB+4,3,H);
+ torn.forEach((t,i)=>{if(t){c.save();c.globalCompositeOperation='destination-out';c.fillStyle='#000';c.beginPath();c.moveTo(i*tw-1,TAB+4);for(let k=0;k<=12;k++)c.lineTo(i*tw+tw*k/12,TAB+5+(k*7%5)*2.4);c.lineTo((i+1)*tw+1,H+2);c.lineTo(i*tw-1,H+2);c.fill();c.restore()}});
+ pc.setAttribute('aria-label',`사람을 찾습니다. ${name}, 읽씹 ${since}. 마지막 목격: ${val('seen')}. 특징: ${val('trait')}. 사례금: ${pay}`);
+}
+/* 벽돌 담벼락 */
+const wall=$('wall');let VW=0,VH=0,spots=[];
+function drawWall(){
+ VW=innerWidth;VH=innerHeight;const d=Math.min(devicePixelRatio||1,2);wall.width=VW*d;wall.height=VH*d;
+ const c=wall.getContext('2d');c.fillStyle='#5b3229';c.fillRect(0,0,wall.width,wall.height);c.scale(d,d);
+ if(brick.naturalWidth)for(let y=0;y<VH;y+=520)for(let x=-60;x<VW;x+=520)c.drawImage(brick,x,y,520.5,520.5);
+ const g=c.createLinearGradient(0,0,VW*.8,VH);g.addColorStop(0,'#ffe2b030');g.addColorStop(.45,'#0000');g.addColorStop(1,'#000000a8');c.fillStyle=g;c.fillRect(0,0,VW,VH);
+ spots=[];
+}
+function stamp(img){
+ const c=wall.getContext('2d'),w=Math.min(Math.max(VW/2.7,130),230),h=w/.72;
+ if(!spots.length){const cols=Math.ceil(VW/(w*.86)),rows=Math.ceil(VH/(h*.8));for(let i=0;i<cols;i++)for(let j=0;j<rows;j++)spots.push([(i+.5)*VW/cols,(j+.5)*VH/rows]);spots.sort(()=>Math.random()-.5)}
+ const[x,y]=spots.pop();
+ c.save();c.translate(x+(Math.random()-.5)*26,y+(Math.random()-.5)*26);c.rotate((Math.random()-.5)*.32);
+ c.shadowColor='#000b';c.shadowBlur=14;c.shadowOffsetX=5;c.shadowOffsetY=8;c.drawImage(img,-w/2,-h/2,w,h);
+ c.shadowColor='#0000';c.fillStyle='#efe8cc80';c.fillRect(-w*.16,-h/2-7,w*.32,15);c.restore();
+}
+/* 소리: 종이를 벽에 치는 소리 */
+let ac;
+function thud(v=1){try{ac??=new(window.AudioContext||webkitAudioContext)();ac.resume();const t=ac.currentTime,n=ac.sampleRate*.12|0,b=ac.createBuffer(1,n,ac.sampleRate),a=b.getChannelData(0);
+ for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*(1-i/n)**5;
+ const s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;g.gain.value=.5*v;s.connect(g).connect(ac.destination);s.start();
+ const o=ac.createOscillator(),q=ac.createGain();o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(45,t+.13);q.gain.setValueAtTime(.8*v,t);q.gain.exponentialRampToValueAtTime(.001,t+.17);o.connect(q).connect(ac.destination);o.start();o.stop(t+.18)}catch{}}
+function shake(p){if(!calm)$('stage').animate([0,-1,.8,-.5,.3,0].map((k,i)=>({transform:`translate(${k*p*(i%2?1:-.6)}px,${k*p}px)`})),{duration:230})}
+let st;function say(t){$('say').textContent=t;$('say').classList.add('on');clearTimeout(st);st=setTimeout(()=>$('say').classList.remove('on'),2600)}
+function stick(){
+ document.activeElement?.blur();draw();B.classList.add('stuck');scrollTo(0,0);
+ const hit=()=>{thud();shake(11)};
+ if(calm)return hit();
+ $('poster').animate([{transform:'translateY(12vh) scale(1.9) rotate(16deg)',opacity:0},{opacity:1,offset:.35},{transform:'scale(.965) rotate(-1deg)',offset:.82,easing:'ease-out'},{transform:'none'}],{duration:430,easing:'cubic-bezier(.6,0,.9,.5)'});
+ setTimeout(hit,340);
+}
+async function plaster(){
+ if(busy)return;busy=true;
+ const s=document.createElement('canvas');s.width=460;s.height=639;const c=s.getContext('2d');c.imageSmoothingQuality='high';c.drawImage(pc,0,0,460,639);
+ for(let i=0;i<9;i++){stamp(s);thud(.55);shake(4);await new Promise(r=>setTimeout(r,Math.max(55,130-i*10)))}
+ busy=false;
+}
+/* 쪽지 뜯기 */
+pc.addEventListener('click',e=>{
+ if(!B.classList.contains('stuck'))return;
+ const x=e.offsetX/pc.clientWidth*W,y=e.offsetY/pc.clientHeight*H,i=Math.min(N-1,x/(W/N)|0);if(y<TAB-10||torn[i])return;
+ const s=document.createElement('canvas'),tw=W/N;s.width=tw;s.height=H-TAB;s.getContext('2d').drawImage(pc,i*tw,TAB,tw,H-TAB,0,0,tw,H-TAB);
+ s.className='slip';s.style.cssText=`width:${100/N}%;height:${(H-TAB)/H*100}%;left:${i*100/N}%;top:${TAB/H*100}%`;$('poster').append(s);
+ torn[i]=true;draw();thud(.25);
+ const a=s.animate([{transform:'none'},{transform:'translate(8px,-24px) rotate(9deg)',offset:.2},{transform:`translate(${i<4?-50:50}px,70vh) rotate(${i<4?-150:150}deg)`}],{duration:calm?1:1100,easing:'ease-in'});a.onfinish=()=>s.remove();
+ if(torn.filter(Boolean).length==N)say('다 뜯어갔는데 아직도 답장이 없네요');
+});
+/* 얼굴 고르기 */
+const names=['긴 머리','모자','짧은 머리','곱슬머리'],up=document.createElement('label');
+looks.forEach((_,i)=>{const b=document.createElement('button'),c=document.createElement('canvas');b.type='button';b.setAttribute('aria-label',names[i]+' 얼굴');c.width=160;c.height=200;const x=c.getContext('2d');x.drawImage(snaps[i],0,-4,160,208);b.append(c);b.onclick=()=>{face=i;photo=null;pick()};$('faces').append(b)});
+up.className='up';up.innerHTML='사진<br>올리기<input type="file" id="file" accept="image/*" aria-label="친구 사진 올리기">';$('faces').append(up);
+function pick(){[...$('faces').querySelectorAll('button')].forEach((b,i)=>b.setAttribute('aria-pressed',!photo&&i==face));up.style.background=photo?'#ffd91a':'';draw()}
+$('file').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const u=URL.createObjectURL(f),m=new Image;m.onload=()=>{const k=Math.min(1,1400/Math.max(m.width,m.height)),c=document.createElement('canvas');c.width=m.width*k;c.height=m.height*k;c.getContext('2d').drawImage(m,0,0,c.width,c.height);photo=c;URL.revokeObjectURL(u);pick()};m.onerror=()=>say('이 사진은 열 수 없어요. JPG나 PNG로 올려주세요');m.src=u};
+function fill(i){['seen','last','trait','pay'].forEach((k,j)=>$(k).value=mixes[i][j])}
+$('mix').onclick=()=>{mi=(mi+1)%mixes.length;fill(mi);draw();keep()};
+/* 저장: claude.ai 안에서는 downloads, 밖에서는 공유 창이나 일반 다운로드, 앱 내 브라우저에서는 길게 눌러 저장 */
+let dl=null;const inC=!!window.claude?.use,UA=navigator.userAgent,fname='missing-friend-poster.png';
+const inApp=/KAKAOTALK|Instagram|Barcelona|FBAN|FBAV|FB_IAB|musical_ly|BytedanceWebview|TikTok|NAVER\(inapp|\bLine\/|DaumApps|; wv\)/i.test(UA);
+if(inC){$('save').hidden=true;claude.use('downloads').then(d=>{dl=d;$('save').hidden=!d}).catch(()=>{})}
+else try{$('send').hidden=!navigator.canShare?.({files:[new File(['x'],'x.png',{type:'image/png'})]})}catch{}
+const blob=()=>new Promise((y,n)=>shot().toBlob(b=>b?y(b):n(Error('blob')),'image/png'));
+function hold(){
+ $('hi').src=shot().toDataURL('image/jpeg',.92);
+ const u=location.href.split('#')[0],a=$('ho');
+ if(/^https:/.test(u)){
+  if(/KAKAOTALK/i.test(UA))a.href='kakaotalk://web/openExternal?url='+encodeURIComponent(u);
+  else if(/Android/i.test(UA))a.href='intent://'+u.slice(8)+'#Intent;scheme=https;action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;end';
+  a.hidden=!a.hasAttribute('href')}
+ $('hold').hidden=false;$('hx').focus()}
+const unhold=()=>{$('hold').hidden=true;$('save').focus()};$('hx').onclick=unhold;$('hold').addEventListener('keydown',e=>{if(e.key=='Escape')unhold()});
+$('send').onclick=async()=>{try{await navigator.share({files:[new File([await blob()],fname,{type:'image/png'})]})}catch(e){if(e.name!='AbortError')inApp?hold():say('보내기가 안 돼요. 저장한 뒤 보내주세요')}};
+/* 뜯긴 자리가 투명하면 메신저에서 검게 보이므로 벽돌을 깔고 저장 */
+function shot(){const o=cv(W,H),c=o.getContext('2d');c.fillStyle='#5b3229';c.fillRect(0,0,W,H);if(brick.naturalWidth)for(let y=0;y<H;y+=900)for(let x=0;x<W;x+=900)c.drawImage(brick,x,y);c.drawImage(pc,0,0);return o}
+$('save').onclick=async()=>{
+ if(!dl&&inApp)return hold();
+ try{const b=await blob();
+  if(dl)await dl.save({filename:fname,data:b});
+  else{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=fname;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),20000)}
+  say('저장했어요. 이제 단톡방에 올리세요')}catch{say('저장이 안 됐어요. 화면을 캡처해도 돼요')}};
+$('go').onclick=stick;$('more').onclick=plaster;
+$('back').onclick=()=>{if(busy)return;torn=[];B.classList.remove('stuck');drawWall();draw()};
+const hot=window.claude?.hot,keep=()=>hot?.snapshot?.(()=>({v:keys.map(k=>$(k).value),face,mi}));
+keys.forEach(k=>$(k).addEventListener('input',()=>{draw();keep()}));
+$('name').addEventListener('keydown',e=>{if(e.key=='Enter'&&!e.isComposing)$('since').focus()});
+function start(d){if(d?.v){keys.forEach((k,i)=>$(k).value=d.v[i]??'');face=d.face|0;mi=d.mi|0}pick()}
+$('name').value='민수';$('since').value='3일째';fill(0);
+drawWall();pick();
+paper.onload=draw;brick.onload=()=>{if(!B.classList.contains('stuck'))drawWall()};if(typeof TEX!='undefined'){paper.src=TEX.paper;brick.src=TEX.wall}
+if(hot?.ready)hot.ready(start);else if(hot?.data)start(hot.data);
+let lw=innerWidth,lh=innerHeight;addEventListener('resize',()=>{if(innerWidth!=lw||innerHeight>lh){lw=innerWidth;lh=innerHeight;drawWall()}});
+/* 글꼴은 쓰는 글자만 받아오므로 입력이 바뀌면 다시 받아 그림 */
+let ft;const fonts=()=>{const t=keys.map(val).join('')+'사람을 찾습니다이름없음읽씹 기간사례금한참마지막 목격남긴 말특징연락을 읽고도 답장이 없어 애타게 찾고 있습니다보신 분은 답장 좀 하라고 전해 주세요해에게억안함“”.';
+ Promise.all(['500 40px "Noto Sans KR"','700 40px "Noto Sans KR"','900 40px "Noto Sans KR"'].map(f=>document.fonts.load(f,t))).then(draw,()=>{})};
+fonts();B.addEventListener('input',()=>{clearTimeout(ft);ft=setTimeout(fonts,120)});$('mix').addEventListener('click',fonts);
+}
+</script></body></html>
