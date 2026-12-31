@@ -6,7 +6,7 @@
 - 배포 파일: `site/` (직접 고치지 말고 아래 명령으로 다시 만듭니다)
 
 ```sh
-sh build.sh https://saramchat.kyjkyj1024.workers.dev
+sh build.sh https://saramchat.sangsangdaehaeng.workers.dev
 ```
 
 ## 배포 (Cloudflare Workers)
